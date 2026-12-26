@@ -238,6 +238,7 @@ name = "nazuchem-n2s"
 version = "0.3.0"
 dependencies = [
  "flate2",
+ "miniz_oxide",
  "nazuchem-ir",
  "nazuchem-kernel",
  "regex",
@@ -260,6 +261,7 @@ name = "nazuchem-s2n"
 version = "0.3.0"
 dependencies = [
  "flate2",
+ "miniz_oxide",
  "nazuchem-ir",
  "nazuchem-kernel",
  "nazuchem-n2s",

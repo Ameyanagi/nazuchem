@@ -17,6 +17,13 @@ nazuchem-ir = { workspace = true }
 nazuchem-kernel = { workspace = true }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
+miniz_oxide = { version = "0.9", optional = true }
+
+[build-dependencies]
+miniz_oxide = { version = "0.9", optional = true }
+
+[features]
+compressed-tables = ["dep:miniz_oxide"]
 
 [dev-dependencies]
 nazuchem-n2s = { path = "../nazuchem-n2s" }
