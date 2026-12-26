@@ -46,10 +46,14 @@ jobs:
         run: cargo check -p nazuchem --no-default-features --features n2s --locked
       - name: Check structure-to-name independently
         run: cargo check -p nazuchem --no-default-features --features s2n --locked
+      - name: Check compressed name-to-structure without test dependencies
+        run: cargo check -p nazuchem-n2s --lib --features compressed-tables --locked
       - name: Test name-to-structure with deflated automaton tables
         run: cargo test -p nazuchem-n2s --lib --features compressed-tables --locked
       - name: Test the compressed structure-to-name registry
-        run: cargo test -p nazuchem-s2n --lib --features compressed-tables --locked retained_fused_templates::
+        run: >-
+          cargo test -p nazuchem-s2n --lib --features compressed-tables --locked
+          retained_fused_templates::
       - name: Check wasm facade
         run: cargo check -p nazuchem --target wasm32-unknown-unknown --locked
       - name: Build workspace documentation
