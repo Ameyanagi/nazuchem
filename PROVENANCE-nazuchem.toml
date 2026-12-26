@@ -1074,7 +1074,16 @@ sources = [
   { project = "ReShiki", ref = "0e6e9009ca2e8bfebe149c260fc5a2f484f7dfb9", path = "crates/opsin/Cargo.toml", license = "MIT" },
 ]
 notes = "Original Rust crate package/dependency metadata. Original classification is a repository-history inference, not a clean-room certification. Current crate metadata licenses this file MIT; the plan proposes dual licensing original extraction code, which has not been applied here."
-sha256 = "4ed451e7599bae5a93b28d5f3fca9851ae63a4127bc08e4ca1f3372443886181"
+sha256 = "750431d9d4d95da01d315ec131dac0eb9682b818a3ca869daeefe96ba0507249"
+
+[[file]]
+path = "crates/nazuchem-n2s/build.rs"
+origin = "original"
+license = "MIT"
+sources = [
+  { project = "Nazuchem", ref = "compressed-tables feature", path = "crates/nazuchem-n2s/build.rs", license = "MIT" },
+]
+notes = "Original build script: with the compressed-tables feature it deflates resources/automata.bin into OUT_DIR for automaton.rs to embed. No upstream counterpart."
 
 [[file]]
 path = "crates/nazuchem-n2s/LICENSE"
@@ -1114,7 +1123,7 @@ sources = [
   { project = "ReShiki", ref = "0e6e9009ca2e8bfebe149c260fc5a2f484f7dfb9", path = "crates/opsin/README.md", license = "MIT" },
 ]
 notes = "Project-authored usage and provenance documentation. Original classification is a repository-history inference, not a clean-room certification. Current crate metadata licenses this file MIT; the plan proposes dual licensing original extraction code, which has not been applied here."
-sha256 = "efcb6dfc508fc058bed2b9ac6b9c5deb6d2030ebfd98dca16944f043c86a8766"
+sha256 = "3f6bbf340392bc41f7b6a78c046c2e6852b11f58b492bcea71cecef7dac59f39"
 
 [[file]]
 path = "crates/nazuchem-n2s/provenance/ExportComponents.java.txt"
@@ -1788,7 +1797,7 @@ sources = [
   { project = "OPSIN", ref = "42e87ac6efb1bd9f578986f5ea7ee1faa8e93c91", path = "opsin-core/src/main/java/uk/ac/cam/ch/wwmm/opsin/ResourceManager.java", license = "MIT" },
   { project = "ReShiki", ref = "5f559fd482e237307a589dfcb7ea333cee0a6e13", path = "crates/opsin/provenance/ExportDfa.java.txt", license = "MIT" },
 ]
-notes = "Native table decoder and longest-prefix interpreter for the project-specific OPSINDFA format; row, word, live_transitions, step, is_accept, run, load and Reader methods. This replaces runtime dk.brics deserialization. OPSIN supplies grammar/table semantics; no dk.brics library source is present in the pinned upstream tree or this scope, so this audit makes no clean-room claim for the interpreter. Original classification is a repository-history inference, not a clean-room certification. Current crate metadata licenses this file MIT; the plan proposes dual licensing original extraction code, which has not been applied here. Unresolved: Header names dk.brics automata but does not declare whether implementation is original or adapted. No identified copied dk.brics code; independent originality of standard DFA stepping cannot be proved from these repository records."
+notes = "Native table decoder and longest-prefix interpreter for the project-specific OPSINDFA format; tables, row, word, live_transitions, step, is_accept, run, load and Reader methods. With the compressed-tables feature, tables inflates the copy build.rs deflated instead of reading the resource in place. This replaces runtime dk.brics deserialization. OPSIN supplies grammar/table semantics; no dk.brics library source is present in the pinned upstream tree or this scope, so this audit makes no clean-room claim for the interpreter. Original classification is a repository-history inference, not a clean-room certification. Current crate metadata licenses this file MIT; the plan proposes dual licensing original extraction code, which has not been applied here. Unresolved: Header names dk.brics automata but does not declare whether implementation is original or adapted. No identified copied dk.brics code; independent originality of standard DFA stepping cannot be proved from these repository records."
 
 [[file]]
 path = "crates/nazuchem-n2s/src/build_results.rs"
@@ -6289,6 +6298,7 @@ sources = [
   { project = "openclatura", path = "tests/unit/test_fusion_component_h_citation.py", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", license = "MIT" },
   { project = "openclatura", path = "tests/roundtrip/test_fused_parents.py", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", license = "MIT" },
   { project = "Nazuchem", path = "crates/nazuchem-s2n/src/retained_fused_templates.rs", ref = "issue #96", license = "MIT OR Apache-2.0" },
+  { project = "Nazuchem", ref = "compressed-tables feature", path = "crates/nazuchem-s2n/src/retained_fused_templates.rs", license = "MIT OR Apache-2.0" },
 ]
 notes = "Openclatura retained graph registry/matcher and generated series adapted to typed Rust, with original topology-status and localized-pi safeguards."
 parts = [
@@ -6317,7 +6327,8 @@ parts = [
   { origin = "adapted", sources = [{ project = "openclatura", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", path = "src/openclatura/retained_fused_templates.py", license = "MIT", symbol = "_acene_template_from_data" }, { project = "openclatura", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", path = "src/openclatura/retained_fused_templates.py", license = "MIT", symbol = "_polyaphene_template_from_data" }], items = ["fn generated_series_template"] },
   { origin = "adapted", sources = [{ project = "openclatura", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", path = "src/openclatura/retained_fused_templates.py", license = "MIT", symbol = "_higher_acene_locant_graph" }], items = ["fn higher_acene_locant_graph"] },
   { origin = "adapted", sources = [{ project = "openclatura", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", path = "src/openclatura/retained_fused_templates.py", license = "MIT", symbol = "_polyaphene_locant_graph" }], items = ["fn polyaphene_locant_graph"] },
-  { items = ["mod tests"], origin = "original", sources = [{ project = "ReShiki", ref = "5f559fd482e237307a589dfcb7ea333cee0a6e13", path = "src/naming/openclatura/retained_fused_templates.rs", license = "MIT OR Apache-2.0", symbol = "tests" }], members = { "mod tests" = ["fn tests::matches", "fn tests::registry_expands_all_declared_locanted_graphs", "fn tests::retained_graphs_accept_kekule_forms_and_all_numberings", "fn tests::xanthene_congener_templates_keep_heteroatom_and_methylene_locants", "fn tests::added_phenanthroline_isomers_have_exact_retained_graphs", "fn tests::indicated_h_carbanions_keep_the_retained_parent_and_locant", "fn tests::indicated_h_carbanion_admission_does_not_relax_other_charge_states", "fn tests::exact_charges_and_graph_connectivity_are_not_relaxed", "fn tests::retained_fused_names_do_not_erase_ring_triples_or_cumulated_doubles", "fn tests::decorated_nonaromatic_parent_requires_unambiguous_pi_state", "fn tests::retained_localized_pi_state_constrains_all_numbering_maps", "fn tests::preferred_output_names_have_metadata_and_aliases_do_not"] } },
+  { items = ["mod tests"], origin = "original", sources = [{ project = "ReShiki", ref = "5f559fd482e237307a589dfcb7ea333cee0a6e13", path = "src/naming/openclatura/retained_fused_templates.rs", license = "MIT OR Apache-2.0", symbol = "tests" }], members = { "mod tests" = ["fn tests::compressed_registry_preserves_the_source", "fn tests::matches", "fn tests::registry_expands_all_declared_locanted_graphs", "fn tests::retained_graphs_accept_kekule_forms_and_all_numberings", "fn tests::xanthene_congener_templates_keep_heteroatom_and_methylene_locants", "fn tests::added_phenanthroline_isomers_have_exact_retained_graphs", "fn tests::indicated_h_carbanions_keep_the_retained_parent_and_locant", "fn tests::indicated_h_carbanion_admission_does_not_relax_other_charge_states", "fn tests::exact_charges_and_graph_connectivity_are_not_relaxed", "fn tests::retained_fused_names_do_not_erase_ring_triples_or_cumulated_doubles", "fn tests::decorated_nonaromatic_parent_requires_unambiguous_pi_state", "fn tests::retained_localized_pi_state_constrains_all_numbering_maps", "fn tests::preferred_output_names_have_metadata_and_aliases_do_not"] } },
+  { origin = "original", sources = [{ project = "Nazuchem", path = "crates/nazuchem-s2n/src/retained_fused_templates.rs", ref = "compressed-tables feature", license = "MIT OR Apache-2.0", symbol = "tests::compressed_registry_preserves_the_source" }], items = ["fn tests::compressed_registry_preserves_the_source"] },
   { items = ["fn tests::registry_expands_all_declared_locanted_graphs"], origin = "adapted", sources = [{ project = "ReShiki", ref = "5f559fd482e237307a589dfcb7ea333cee0a6e13", path = "src/naming/openclatura/retained_fused_templates.rs", license = "MIT OR Apache-2.0", symbol = "tests::registry_expands_all_declared_locanted_graphs" }, { project = "openclatura", path = "tests/roundtrip/test_retained_macrocycles.py", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", license = "MIT", symbol = "test_macrocycle_match_exposes_all_numbering_orientations" }, { project = "openclatura", path = "tests/roundtrip/test_fused_hydrocarbon_retained.py", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", license = "MIT", symbol = "test_polyaphene_series_generates_standard_locant_graphs" }, { project = "openclatura", path = "tests/roundtrip/test_fused_hydrocarbon_retained.py", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", license = "MIT", symbol = "test_higher_acene_series_generates_standard_locant_graphs" }], notes = "Conservatively adapted exact upstream test inputs/expected names; exact coincidence does not establish independent ancestry. Local harness, assertions, status checks and additional cases remain local extensions. Conservative test-data attribution required by the requested audit rule: shared SMILES/chemical-name literals are attributed even when common chemistry or independent introduction is plausible. Implementation ancestry is uncertain; this decision attributes the test data and does not assert a mechanical port." },
   { items = ["fn tests::retained_graphs_accept_kekule_forms_and_all_numberings"], origin = "adapted", sources = [{ project = "ReShiki", ref = "5f559fd482e237307a589dfcb7ea333cee0a6e13", path = "src/naming/openclatura/retained_fused_templates.rs", license = "MIT OR Apache-2.0", symbol = "tests::retained_graphs_accept_kekule_forms_and_all_numberings" }, { project = "openclatura", path = "tests/unit/test_analysis.py", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", license = "MIT", symbol = "test_fused_and_polycyclic_retained_signatures_are_data_driven" }, { project = "openclatura", path = "tests/unit/test_analysis.py", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", license = "MIT", symbol = "test_retained_fused_graph_templates_match_core_numbering_when_enabled_for_audit" }], notes = "Conservatively adapted exact upstream test inputs/expected names; exact coincidence does not establish independent ancestry. Local harness, assertions, status checks and additional cases remain local extensions. Conservative test-data attribution required by the requested audit rule: shared SMILES/chemical-name literals are attributed even when common chemistry or independent introduction is plausible. Implementation ancestry is uncertain; this decision attributes the test data and does not assert a mechanical port." },
   { items = ["fn tests::xanthene_congener_templates_keep_heteroatom_and_methylene_locants"], origin = "adapted", sources = [{ project = "ReShiki", ref = "5f559fd482e237307a589dfcb7ea333cee0a6e13", path = "src/naming/openclatura/retained_fused_templates.rs", license = "MIT OR Apache-2.0", symbol = "tests::xanthene_congener_templates_keep_heteroatom_and_methylene_locants" }, { project = "openclatura", path = "tests/roundtrip/test_retained_fused_production.py", ref = "90dc5bcb4910c196122ec0405d06a32929a8f308", license = "MIT", symbol = "test_expected_retained_rings_are_registered" }], notes = "Conservatively adapted exact upstream test inputs/expected names; exact coincidence does not establish independent ancestry. Local harness, assertions, status checks and additional cases remain local extensions. Conservative test-data attribution required by the requested audit rule: shared SMILES/chemical-name literals are attributed even when common chemistry or independent introduction is plausible. Implementation ancestry is uncertain; this decision attributes the test data and does not assert a mechanical port." },
@@ -7295,7 +7306,16 @@ sources = [
   { "project" = "Nazuchem/ReShiki", "path" = "crates/nazuchem-s2n/Cargo.toml", "ref" = "Phase A step 4 (local extraction)", "license" = "MIT OR Apache-2.0" },
 ]
 notes = "Phase A step 4 local extraction documentation and package metadata. Owner decision 2026-11-10 retains the Blue Book factual table outside the MIT/Apache-2.0 grant, with ledger licence NOASSERTION."
-sha256 = "4024502c2b489410e812145d23fb5f83d4c972c351b31778c3c8b464bd1f991b"
+sha256 = "4ec6ebb9a02c09b1c554b85528dbbaed06eb8410aa0bd3dc5e990651ace715d2"
+
+[[file]]
+path = "crates/nazuchem-s2n/build.rs"
+origin = "original"
+license = "MIT OR Apache-2.0"
+sources = [
+  { project = "Nazuchem", ref = "compressed-tables feature", path = "crates/nazuchem-s2n/build.rs", license = "MIT OR Apache-2.0" },
+]
+notes = "Optional build-time compression of the retained graph registry. Source data and provenance are unchanged."
 
 [[file]]
 path = "crates/nazuchem-s2n/LICENSE"
@@ -7345,7 +7365,7 @@ sources = [
   { "project" = "Nazuchem/ReShiki", "path" = "crates/nazuchem-s2n/README.md", "ref" = "Phase A step 4 (local extraction)", "license" = "MIT OR Apache-2.0" },
 ]
 notes = "Phase A step 4 local extraction documentation and package metadata. Owner decision 2026-11-10 retains the Blue Book factual table outside the MIT/Apache-2.0 grant, with ledger licence NOASSERTION. Standalone packaging updates local path and scope wording; source pins and upstream attribution are retained."
-sha256 = "fce4a4f95064d65d3b23bb050ac3402f9dc4de37416bd86e2439ce93883b14cd"
+sha256 = "a960a791c3ae7b0ace43d01e24486bc6f5af788abf6c34295803b1788314a058"
 
 [[file]]
 path = "crates/nazuchem-s2n/licenses/cpython/LICENSE"

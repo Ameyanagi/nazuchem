@@ -17,6 +17,16 @@ nazuchem-ir = { workspace = true }
 nazuchem-kernel = { workspace = true }
 roxmltree = "0.20"
 regex = "1"
+miniz_oxide = { version = "0.9", optional = true, default-features = false }
+
+[build-dependencies]
+miniz_oxide = { version = "0.9", optional = true }
+
+[features]
+# Embeds the 5.4 MB automaton tables deflated (about a quarter of the size) and
+# inflates them into memory the first time a name is parsed. Off by default:
+# the tables are then read in place, with no start-up cost and no copy.
+compressed-tables = ["dep:miniz_oxide"]
 
 [dev-dependencies]
 nazuchem-ir = { path = "../nazuchem-ir", features = ["test-support"] }

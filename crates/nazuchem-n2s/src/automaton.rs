@@ -11,19 +11,58 @@
 use crate::InitializationError;
 use std::collections::BTreeMap;
 
-static TABLES: &[u8] = include_bytes!("../resources/automata.bin");
+/// The automaton tables, read in place from the embedded resource.
+#[cfg(not(feature = "compressed-tables"))]
+fn tables() -> &'static [u8] {
+    include_bytes!("../resources/automata.bin")
+}
+
+/// Inflate once, directly into the final allocation shared by all parsers.
+#[cfg(feature = "compressed-tables")]
+fn tables() -> &'static [u8] {
+    static TABLES: std::sync::LazyLock<Vec<u8>> = std::sync::LazyLock::new(|| {
+        let len = env!("NAZUCHEM_AUTOMATA_BYTES")
+            .parse()
+            .expect("table length");
+        let packed = include_bytes!(concat!(env!("OUT_DIR"), "/automata.bin.deflate"));
+        let mut bytes = vec![0; len];
+        let written = miniz_oxide::inflate::decompress_slice_iter_to_slice(
+            &mut bytes,
+            std::iter::once(packed.as_slice()),
+            false,
+            false,
+        )
+        .expect("valid automaton tables compressed by build.rs");
+        assert_eq!(written, len);
+        bytes
+    });
+    &TABLES
+}
+
 /// A transition's low and high symbols and target state, as big-endian u32s.
 const TRANSITION: usize = 12;
 
-/// Steps through its checked table in the embedded resource, which stays in
-/// memory anyway, rather than through a decoded copy of it.
-#[derive(Debug, Clone)]
+/// Steps through its checked table in the embedded resource (or the one
+/// inflated copy of it), rather than through a decoded copy per automaton.
+#[derive(Clone)]
 pub(crate) struct Automaton {
     pub initial: usize,
     pub symbols: Vec<u16>,
-    /// Where each state starts in `TABLES`: its acceptance flag, its
+    // Resolve the shared storage once on load, never in the transition loop.
+    tables: &'static [u8],
+    /// Where each state starts in the tables: its acceptance flag, its
     /// transition count, then its transitions in ascending symbol order.
     states: Vec<u32>,
+}
+
+impl std::fmt::Debug for Automaton {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Automaton")
+            .field("initial", &self.initial)
+            .field("symbols", &self.symbols)
+            .field("states", &self.states)
+            .finish_non_exhaustive()
+    }
 }
 
 #[derive(Debug)]
@@ -38,9 +77,9 @@ impl LiveTransitions {
     }
 }
 
-/// A big-endian u32 of `TABLES` that `load` checked.
-fn word(at: usize) -> u32 {
-    u32::from_be_bytes(TABLES[at..at + 4].try_into().expect("four bytes"))
+/// A big-endian u32 of `tables` that `load` checked.
+fn word(tables: &[u8], at: usize) -> u32 {
+    u32::from_be_bytes(tables[at..at + 4].try_into().expect("four bytes"))
 }
 
 impl Automaton {
@@ -66,22 +105,23 @@ impl Automaton {
         let at = *self.states.get(state)? as usize;
         let first = at + 5;
         let symbol = u32::from(symbol);
+        let tables = self.tables;
         // The first transition whose low symbol is above `symbol`.
-        let (mut low, mut high) = (0, word(at + 1) as usize);
+        let (mut low, mut high) = (0, word(tables, at + 1) as usize);
         while low < high {
             let middle = (low + high) / 2;
-            if word(first + middle * TRANSITION) <= symbol {
+            if word(tables, first + middle * TRANSITION) <= symbol {
                 low = middle + 1;
             } else {
                 high = middle;
             }
         }
         let transition = first + low.checked_sub(1)? * TRANSITION;
-        (symbol <= word(transition + 4)).then(|| word(transition + 8) as usize)
+        (symbol <= word(tables, transition + 4)).then(|| word(tables, transition + 8) as usize)
     }
 
     pub fn is_accept(&self, state: usize) -> bool {
-        TABLES[self.states[state] as usize] == 1
+        self.tables[self.states[state] as usize] == 1
     }
 
     /// Matches the longest accepted prefix, as `RunAutomaton.run` does.
@@ -102,7 +142,8 @@ impl Automaton {
 }
 
 pub(crate) fn load() -> Result<BTreeMap<String, Automaton>, InitializationError> {
-    let mut reader = Reader(TABLES);
+    let tables = tables();
+    let mut reader = Reader(tables);
     if reader.take(8)? != b"OPSINDFA" || reader.number()? != 2 {
         return Err(InitializationError(
             "Unrecognised OPSIN DFA resource format".into(),
@@ -137,7 +178,7 @@ pub(crate) fn load() -> Result<BTreeMap<String, Automaton>, InitializationError>
         let mut states = Vec::with_capacity(size);
         for _ in 0..size {
             states.push(
-                u32::try_from(TABLES.len() - reader.0.len())
+                u32::try_from(tables.len() - reader.0.len())
                     .map_err(|_| InitializationError("Oversized OPSIN DFA resource".into()))?,
             );
             if reader.take(1)?[0] > 1 {
@@ -169,6 +210,7 @@ pub(crate) fn load() -> Result<BTreeMap<String, Automaton>, InitializationError>
                 Automaton {
                     initial,
                     symbols,
+                    tables,
                     states,
                 },
             )
@@ -199,5 +241,16 @@ impl<'a> Reader<'a> {
     fn symbol(&mut self) -> Result<u16, InitializationError> {
         u16::try_from(self.number()?)
             .map_err(|_| InitializationError("Invalid UTF-16 DFA symbol".into()))
+    }
+}
+
+#[cfg(all(test, feature = "compressed-tables"))]
+mod compressed_tests {
+    #[test]
+    fn compressed_tables_round_trip_and_save_at_least_two_thirds() {
+        let source = include_bytes!("../resources/automata.bin");
+        let embedded = include_bytes!(concat!(env!("OUT_DIR"), "/automata.bin.deflate"));
+        assert!(super::tables() == source);
+        assert!(embedded.len() * 3 < source.len());
     }
 }

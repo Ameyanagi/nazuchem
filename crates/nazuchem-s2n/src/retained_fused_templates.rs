@@ -10,6 +10,7 @@
 // Source: openclatura | tests/unit/test_fusion_component_h_citation.py | 90dc5bcb4910c196122ec0405d06a32929a8f308
 // Source: openclatura | tests/roundtrip/test_fused_parents.py | 90dc5bcb4910c196122ec0405d06a32929a8f308
 // Source: Nazuchem | crates/nazuchem-s2n/src/retained_fused_templates.rs | issue #96
+// Source: Nazuchem | crates/nazuchem-s2n/src/retained_fused_templates.rs | compressed-tables feature
 // Copyright (c) 2026 lamalab-org
 // Copyright (c) 2026 Ameyanagi and ReShiki contributors
 // Changes: Openclatura retained graph registry/matcher and generated series adapted to typed Rust, with original topology-status and localized-pi safeguards.
@@ -136,8 +137,15 @@ impl RetainedGraphTemplateData {
     reason = "Immutable checked-in retained graph registry"
 )]
 pub(super) static GRAPH_DATA: LazyLock<RetainedGraphData> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("data/retained_fused_graph_templates.json"))
-        .expect("checked-in retained graph table")
+    #[cfg(feature = "compressed-tables")]
+    let json: &[u8] = &miniz_oxide::inflate::decompress_to_vec(include_bytes!(concat!(
+        env!("OUT_DIR"),
+        "/retained-graphs.deflate"
+    )))
+    .expect("retained graph templates compressed by build.rs");
+    #[cfg(not(feature = "compressed-tables"))]
+    let json = include_bytes!("data/retained_fused_graph_templates.json");
+    serde_json::from_slice(json).expect("checked-in retained graph table")
 });
 #[allow(
     clippy::expect_used,
@@ -1238,6 +1246,18 @@ fn polyaphene_locant_graph(count: usize) -> (Vec<String>, Vec<(String, String)>)
 mod tests {
     use super::super::graph_io::read_smiles;
     use super::*;
+
+    #[cfg(feature = "compressed-tables")]
+    #[test]
+    // Provenance: fn tests::compressed_registry_preserves_the_source | original
+    // Source: Nazuchem | crates/nazuchem-s2n/src/retained_fused_templates.rs::tests::compressed_registry_preserves_the_source
+    fn compressed_registry_preserves_the_source() {
+        let packed = include_bytes!(concat!(env!("OUT_DIR"), "/retained-graphs.deflate"));
+        let source = include_bytes!("data/retained_fused_graph_templates.json");
+        assert!(miniz_oxide::inflate::decompress_to_vec(packed).unwrap() == source);
+        assert!(packed.len() * 10 < source.len());
+    }
+
     fn matches(smiles: &str, options: MatchOptions<'_>) -> Vec<RetainedGraphTemplateMatch> {
         let mol = read_smiles(smiles, &Default::default()).unwrap();
         let atoms = mol.atoms.keys().copied().collect();

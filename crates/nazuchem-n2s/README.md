@@ -13,6 +13,12 @@ The native differential gates match all 2,624 strict/radical corpus records and
 CXSMILES and ordered graph/stereo metadata. See
 [the source/module ledger and acceptance gates](PORTING.md).
 
+By default the parser reads its 5.4 MB of automaton tables directly from the
+executable. Enable the optional `compressed-tables` feature to embed about
+1.3 MB instead. The first parser inflates the original tables into a single
+5.4 MB allocation shared by all parsers for the lifetime of the process.
+This saves installed space. A compressed download may see little change.
+
 ```rust
 use nazuchem_n2s::{Parser, ParseOptions, Status};
 

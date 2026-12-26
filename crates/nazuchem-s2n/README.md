@@ -7,6 +7,10 @@ It uses `nazuchem-ir` for shared result vocabulary and `nazuchem-kernel` for
 molecular perception and canonical identity. Entry points that perform
 perception accept an explicit `Budget`; `Budget::default()` is unbounded.
 
+The optional `compressed-tables` feature compresses the 828 KB retained
+graph registry at build time. The first lookup expands the JSON before
+parsing it and releases the temporary buffer when parsing finishes.
+
 The library performs no I/O, creates no threads and has no process-wide
 mutable state. Fusion retains bounded thread-local caches. Worst-case time
 on adversarial input is unbounded; hosts needing hard limits should supervise
